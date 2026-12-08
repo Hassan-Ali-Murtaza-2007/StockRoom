@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+def shopServerUrl = providers.gradleProperty('shopServerUrl').orElse('https://stockroom.example.invalid').get()
+def parsedServerUrl = new URI(shopServerUrl)
+if (parsedServerUrl.scheme != 'https' || !parsedServerUrl.host || parsedServerUrl.rawUserInfo
+        || parsedServerUrl.rawQuery || parsedServerUrl.rawFragment
+        || !(parsedServerUrl.rawPath in ['', '/'])) {
+    throw new GradleException('shopServerUrl must be an HTTPS server origin.')
+}
+def apiBase = parsedServerUrl.resolve('/').toASCIIString().replaceFirst('/$', '')
+
+android {
+    namespace 'com.stockroom.shop'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.stockroom.shop'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        buildConfigField 'String', 'SHOP_SERVER_URL', '"' + apiBase + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main.assets.srcDir rootProject.file('../public')
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.work:work-runtime:2.10.0'
+}
